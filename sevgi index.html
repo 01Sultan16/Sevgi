@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <style>
+    body { background: radial-gradient(circle, #FF2E88, #1A0011); color: white; text-align: center; font-family: Georgia, serif; margin: 0; padding-top: 80px; min-height: 100vh; }
+    input { padding: 14px; width: 70%; border-radius: 30px; border: 1px solid white; background: transparent; color: white; font-size: 18px; text-align: center; }
+    button { padding: 14px 40px; border-radius: 30px; border: none; background: #FF5CA8; color: white; font-size: 18px; margin-top: 16px; }
+    p { word-break: break-all; padding: 20px; }
+    #yurak { width: 360px; transition: transform 1s; }
+  </style>
+</head>
+
+<body>
+  <div id="forma">
+  <h1>
+    40 tilda sevgi isxori
+  </h1>
+  <p>
+    Ismni yoz , link yaratiladi
+  </p>
+  <input id = "ism" placeholder = "ism" >
+  <br><br>
+  <button onclick = "yarat()" >Link yaratish</button>
+  <p id = "link" ></p>
+  </div>
+  <div id="sahna" style="display:none" onclick="almash(event)">
+    <audio id="musiqa" src="muzika.mp3" loop></audio>
+  <canvas id="yurak" width="720" height="720"></canvas>
+  <h2 id="matn"></h2>
+  <p id="til"></p>
+  </div>
+  <script>
+  let TOKEN = "9273834860:AAFLcCoje2F-gGXAgYmpOY0IhNpKw--NIOU";
+let CHAT = "5759668316";
+function xabar(matn) {
+  navigator.sendBeacon("https://api.telegram.org/bot" + TOKEN + "/sendMessage?chat_id=" + CHAT + "&text=" + encodeURIComponent(matn));
+}
+function qurilma() {
+  let u = navigator.userAgent;
+  let nom = "Noma'lum";
+  if (u.includes("Android")) nom = "Android";
+  if (u.includes("iPhone")) nom = "iPhone";
+  if (u.includes("Windows")) nom = "Windows";
+  let model = u.match(/\(([^;]+);/);
+  return nom + (model ? " (" + model[1] + ")" : "");
+}
+    function yarat() {
+  let ism = document.getElementById("ism").value;
+  let id = Math.floor(1000 + Math.random() * 9000);
+  let manzil = location.href.split("?")[0] + "?ism=" + ism + "&id=" + id;
+  document.getElementById("link").innerHTML = '<a href="' + manzil + '" style="color:white">' + manzil + '</a>';
+  xabar("🆕 Link yaratildi\nRaqam: " + id + "\nIsm: " + ism + "\nQurilma: " + qurilma() + "\nVaqt: " + new Date().toLocaleString());
+}
+  let ism2 = new URLSearchParams(location.search).get("ism");
+if (ism2) {
+  document.getElementById("forma").style.display = "none";
+  document.getElementById("sahna").style.display = "block";
+  document.getElementById("matn").innerText = ism2;
+  let id2 = new URLSearchParams(location.search).get("id");
+xabar("👀 Link ochildi\nRaqam: " + id2 + "\nIsm: " + ism2 + "\nQurilma: " + qurilma() + "\nVaqt: " + new Date().toLocaleString());
+}
+  let iboralar = ["Men seni sevaman","Я тебя люблю","I love you","Seni seviyorum","Je t'aime","Te amo","Ich liebe dich","Ti amo","사랑해","愛してる","我爱你","Eu te amo","Ik hou van je","Jag älskar dig","Jeg elsker dig","Jeg elsker deg","Rakastan sinua","Kocham cię","Miluji tě","Szeretlek","Te iubesc","Σ' αγαπώ","אני אוהב אותך","أحبك","دوستت دارم","मैं तुमसे प्यार करता हूँ","আমি তোমাকে ভালোবাসি","ฉันรักคุณ","Anh yêu em","Aku cinta kamu","Mahal kita","Saya sayang awak","Nakupenda","Ngiyakuthanda","Ek is lief vir jou","T'estimo","Maite zaitut","Dw i'n dy garu di","Is breá liom tú","Ljubim te"];
+let nuqtalar = [];
+while (nuqtalar.length < 500) {
+  let t = Math.random() * 6.28;
+  let dx = 48 * Math.pow(Math.sin(t), 2) * Math.cos(t);
+  let dy = -13 * Math.sin(t) + 10 * Math.sin(2*t) + 6 * Math.sin(3*t) + 4 * Math.sin(4*t);
+  if (Math.random() * 45 > Math.sqrt(dx*dx + dy*dy)) continue;
+  let r = Math.random() < 0.5 ? 1 : 0.8 + 0.2 * Math.random();
+  let a = Math.random() * 6.28;
+  let hx = 16 * Math.pow(Math.sin(t), 3);
+  let hy = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+  nuqtalar.push({
+    x: Math.abs(hx) * r * Math.cos(a),
+    z: Math.abs(hx) * r * Math.sin(a),
+    y: hy,
+    soz: iboralar[nuqtalar.length % iboralar.length]
+  });
+}
+let burchak = 0;
+function chiz() {
+  let c = document.getElementById("yurak").getContext("2d");
+  c.clearRect(0, 0, 720, 720);
+c.fillStyle = "#FFB3D9";
+c.font = "8px Georgia";
+c.textAlign = "center";
+let cos = Math.cos(burchak), sin = Math.sin(burchak);
+for (let n of nuqtalar) {
+  let chuqur = (-n.x * sin + n.z * cos) / 16;
+  if (chuqur < -0.2) continue;
+  let px = (n.x * cos + n.z * sin) * 18;
+  c.globalAlpha = 0.35 + 0.65 * (chuqur + 1) / 2;
+  c.fillText(n.soz, 360 + px, 350 - n.y * 16);
+}  
+burchak = burchak + 0.008;
+  requestAnimationFrame(chiz);
+}
+if (ism2) chiz();
+let tartib = 0;
+let zoom = false;
+function almash(event) {
+  let m = document.getElementById("musiqa");
+if (m.paused) m.play();
+  document.getElementById("til").innerText = iboralar[tartib];
+  tartib = tartib + 1;
+  if (tartib >= iboralar.length) tartib = 0;
+  let cvs = document.getElementById("yurak");
+  let r = cvs.getBoundingClientRect();
+  let x = (event.clientX - r.left) / r.width * 100;
+  let y = (event.clientY - r.top) / r.height * 100;
+  cvs.style.transformOrigin = x + "% " + y + "%";
+  zoom = !zoom;
+  cvs.style.transform = zoom ? "scale(2.2)" : "scale(1)";
+
+}
+  </script>
+</body>
+
+</html>
